@@ -8,8 +8,7 @@ LDFLAGS := -lncurses
 # BUILD_DIR := $(if $(OUT_DIR),$(OUT_DIR)/qemu,build)
 override BUILD_DIR := $(if $(OUT_DIR),$(OUT_DIR)/tools/qemu,build)
 
-# SRC_DIR := src
-SRC_DIR := .
+SRC_DIR := src
 TARGET := $(BUILD_DIR)/main
 
 SRCS := $(shell find $(SRC_DIR) -name "*.c")
@@ -30,7 +29,7 @@ $(BUILD_DIR)/%.o: %.c
 	$(CC) $(CCFLAGS) $(INCLUDES) -c $< -o $@
 
 run: build
-	@$(TARGET) $(ISO_DIR)
+	@$(TARGET) --iso $(ISO) --arch $(ARCH) --mem $(MEM)
 
 clean:
 	@rm -rf $(BUILD_DIR)
