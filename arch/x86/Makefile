@@ -86,7 +86,6 @@ build: kernel apps boot-objs
 $(OUTPUT): build
 	@echo "🔗 Linking kernel ELF: $@"
 	@mkdir -p $(dir $@)
-	@# Собираем все объектные файлы
 	@OBJS="$$(find $(KERNEL_BUILD_DIR) $(APPS_BUILD_DIR) -type f -name '*.o' 2>/dev/null)"; \
 	KERNEL_MAIN="$(KERNEL_BUILD_DIR)/kmain.o"; \
 	LINK_OBJS="$$KERNEL_MAIN $$(echo $$OBJS | tr ' ' '\n' | grep -v kmain.o | tr '\n' ' ')"; \
@@ -101,7 +100,7 @@ iso: $(ISO)
 $(ISO): $(OUTPUT)
 	@echo "📀 Creating kernel binary: $@"
 	@mkdir -p $(dir $@)
-	$(OBJCOPY) -O $(OBJCPYFLAGS) $< $@
+	$(MINGW_OBJCOPY) -O $(OBJCPYFLAGS) $< $@
 
 # ===========================================================
 # Линковка bootloader
@@ -120,7 +119,8 @@ bootloader: $(EFI_OUT)
 $(EFI_OUT): $(BOOT_SO)
 	@echo "💾 Creating EFI binary: $@"
 	@mkdir -p $(EFI_OUT_DIR)
-	$(HOST_OBJCOPY) $(EFI_SECTIONS) --target=efi-app-x86_64 --subsystem=10 $< $@
+	$(MINGW_OBJCOPY) $(EFI_SECTIONS) --target=efi-app-x86_64 --subsystem=10 $< $@
+# 	$(HOST_OBJCOPY) $(EFI_SECTIONS) --target=efi-app-x86_64 --subsystem=10 $< $@
 
 # ===========================================================
 # Вспомогательные targets
@@ -129,14 +129,3 @@ $(EFI_OUT): $(BOOT_SO)
 clean:
 	@echo "🧹 Cleaning build artifacts..."
 	@rm -rf $(BUILD_DIR)
-
-.PHONY: show-objs
-show-objs:
-	@echo "Kernel objects:"
-	@find $(KERNEL_BUILD_DIR) -name "*.o" 2>/dev/null || echo "None"
-	@echo ""
-	@echo "Apps objects:"
-	@find $(APPS_BUILD_DIR) -name "*.o" 2>/dev/null || echo "None"
-	@echo ""
-	@echo "Boot objects:"
-	@find $(BOOT_BUILD_DIR) -name "*.o" 2>/dev/null || echo "None"

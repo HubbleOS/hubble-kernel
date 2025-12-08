@@ -66,28 +66,43 @@ HOST_AS = as
 HOST_AR = ar
 HOST_OBJCOPY = objcopy
 
+MINGW_PREFIX = x86_64-w64-mingw32-
+MINGW_OBJCOPY = $(MINGW_PREFIX)objcopy
+MINGW_OBJDUMP = $(MINGW_PREFIX)objdump
+MINGW_LD = $(MINGW_PREFIX)ld
+
 CFLAGS = -MMD -MP -ffreestanding -m64 -O2 -Wall -Wextra -c
 CXXFLAGS = -MMD -MP -ffreestanding -fno-exceptions -fno-rtti -m64 -O2 -Wall -Wextra -c
 LDFLAGS_NOSTDLIB = -nostdlib -T
 OBJCPYFLAGS = binary
 
-BOOT_CFLAGS = -Iinclude -Ikernel\
-			-Ignu-efi -Ignu-efi/inc \
-			-fpic -ffreestanding -fno-stack-protector \
-			-fno-stack-check -fshort-wchar -mno-red-zone \
-			-maccumulate-outgoing-args -c
+GNU_EFI_DIR := $(ARCH_DIR)/gnu-efi
 
-BOOT_LDFLAGS = -shared -Bsymbolic -Lgnu-efi/x86_64/lib \
-		 -Lgnu-efi/x86_64/gnuefi -Tgnu-efi/gnuefi/elf_x86_64_efi.lds
+BOOT_CFLAGS = -Iinclude -Ikernel \
+	-I$(GNU_EFI_DIR) -I$(GNU_EFI_DIR)/inc \
+	-fpic -ffreestanding -fno-stack-protector \
+	-fno-stack-check -fshort-wchar -mno-red-zone \
+	-maccumulate-outgoing-args -c
 
-BOOT_LIBS = -lgnuefi -lefi
+BOOT_LDFLAGS = -shared -Bsymbolic \
+	-L$(GNU_EFI_DIR)/x86_64/lib \
+	-L$(GNU_EFI_DIR)/x86_64/gnuefi \
+	-T$(GNU_EFI_DIR)/gnuefi/elf_x86_64_efi.lds
+
+# Правильные пути к библиотекам
+BOOT_LIBS = $(GNU_EFI_DIR)/x86_64/gnuefi/libgnuefi.a \
+            $(GNU_EFI_DIR)/x86_64/lib/libefi.a
 
 EFI_SECTIONS = -j .text -j .sdata -j .data -j .rodata \
-		-j .dynamic -j .dynsym -j .rel -j .rela \
-		-j .rel.* -j .rela.* -j .reloc
+	-j .dynamic -j .dynsym -j .rel -j .rela \
+	-j .rel.* -j .rela.* -j .reloc
+
+export GNU_EFI_DIR
 
 export LD CC CXX AS AR OBJCOPY
 export HOST_LD HOST_CC HOST_CXX HOST_AS HOST_AR HOST_OBJCOPY
+
+export MINGW_PREFIX MINGW_OBJCOPY MINGW_OBJDUMP MINGW_LD
 
 export CFLAGS CXXFLAGS LDFLAGS_NOSTDLIB OBJCPYFLAGS
 export BOOT_CFLAGS BOOT_LDFLAGS BOOT_LIBS EFI_SECTIONS
