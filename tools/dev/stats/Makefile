@@ -23,5 +23,3 @@ build: $(BUILD_TOOL)
 		--type exe \
 		--ldflags "$(LDFLAGS)"
 
-run: build
-	@$(TARGET)
