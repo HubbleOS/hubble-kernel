@@ -1,9 +1,8 @@
 #include <stddef.h>
-#include <string.h>
+#include <hubble/string.h>
 
-#include <sys/syscall.h>
 #include "io.h"
-#include "printk.h"
+#include <hubble/printk.h>
 #include <mm/map/vm_map.h>
 #include <mm/vmm.h>
 #include <mm/map/vm_map.h>
@@ -13,6 +12,7 @@
 #include <higher_half.h>
 
 #include "syscall_entry.h"
+#include <hubble/syscalls.h>
 
 #include <fs/vfs/vfs.h>
 #include <fs/vfs/vfs_standart_struct.h>

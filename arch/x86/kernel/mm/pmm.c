@@ -1,8 +1,9 @@
 #include "pmm.h"
-#include <string.h>
+#include <hubble/string.h>
 #include <stdbool.h>
 #include "higher_half.h"
 #include "lib/bitmap.h"
+#include <hubble/printk.h>
 
 static pmm_info_t g_pmm_info = {0};
 static uint64_t g_heap_phys_start = 0;
@@ -78,8 +79,6 @@ static int find_consecutive_free_pages(uint64_t count, uint64_t *start_index)
 	}
 	return -1;
 }
-
-#include <printk.h>
 
 uint64_t pmm_alloc_pages(size_t count)
 {

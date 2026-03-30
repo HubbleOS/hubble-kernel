@@ -3,6 +3,7 @@
 
 # Configuration files
 *.config
+*.toml
 
 # Compiled binaries and images
 *.elf
@@ -52,3 +53,9 @@ coverage/
 
 # Except
 !tools/dev/build
+
+
+# 
+.venv/
+__pycache__/
+*.pyc

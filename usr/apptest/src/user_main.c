@@ -10,22 +10,13 @@
 
 #include <sys/syscall.h>
 
-#include <gui/core/screen/screen.h>
-#include <gui/core/compositor/compositor.h>
-
-#include <gui/dev/mouse/mouse.h>
-
-#include <gui/ui/window/window.h>
-#include <gui/ui/сursor/cursor.h>
-#include <gui/ui/background/background.h>
-
 void *mmap_(uint64_t addr, size_t length, int prot, int flags,
 	    int fd, uint64_t offset)
 {
 	return (uint64_t *)syscall6(3, addr, length, prot, flags, fd, offset);
 }
 
-int read_file(int fd, void *buf, size_t size) { return syscall3(0, fd, (long)buf, size); }
+int read_file(int fd, void *buf, size_t size) { return syscall3(2, fd, (long)buf, size); }
 
 int spawn(void *entry_point, void *arg, uint32_t priority) { return syscall3(6, (long)entry_point, (long)arg, priority); }
 

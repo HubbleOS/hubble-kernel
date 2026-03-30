@@ -1,13 +1,12 @@
 #include <smp/scheduler.h>
 #include <smp/task.h>
 
-#include <sys/syscall.h>
-
 #include <fs/vfs/dev.h>
 #include <fs/vfs/vfs.h>
-
-#include <string.h>
-#include <printk.h>
+#include "higher_half.h"
+#include <hubble/string.h>
+#include <hubble/printk.h>
+#include <user/elf.h>
 
 #include <user/elf.h>
 #include <user/exec.h>
@@ -17,7 +16,7 @@
 
 #include <asm.h>
 #include "syscall_entry.h"
-#include "higher_half.h"
+#include <hubble/syscalls.h>
 
 long sys_spawn(void *entry_point, void *arg, uint32_t priority)
 {

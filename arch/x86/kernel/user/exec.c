@@ -6,7 +6,7 @@
 #include <mm/vmm.h>
 #include <mm/pmm.h>
 
-#include "printk.h"
+#include <hubble/printk.h>
 
 task_t *exec(const char *path)
 {

@@ -10,14 +10,10 @@
 
 #include <sys/syscall.h>
 
-#include <gui/core/screen/screen.h>
-#include <gui/core/compositor/compositor.h>
+#include <libgui/core.h>
+#include <libgui/ui.h>
 
-#include <gui/dev/mouse/mouse.h>
-
-#include <gui/ui/window/window.h>
-#include <gui/ui/сursor/cursor.h>
-#include <gui/ui/background/background.h>
+#include <dev/mouse/mouse.h>
 
 void *mmap_(uint64_t addr, size_t length, int prot, int flags,
 	    int fd, uint64_t offset)
@@ -25,9 +21,9 @@ void *mmap_(uint64_t addr, size_t length, int prot, int flags,
 	return (uint64_t *)syscall6(3, addr, length, prot, flags, fd, offset);
 }
 
-int read_file(int fd, void *buf, size_t size) { return syscall3(0, fd, (long)buf, size); }
+int read_file(int fd, void *buf, size_t size) { return syscall3(SYS_read, fd, (long)buf, size); }
 
-int spawn(void *entry_point, void *arg, uint32_t priority) { return syscall3(6, (long)entry_point, (long)arg, priority); }
+int spawn(void *entry_point, void *arg, uint32_t priority) { return syscall3(SYS_spawn, (long)entry_point, (long)arg, priority); }
 int spawn_file(const char *path, void *arg, uint32_t priority) { return syscall3(7, (long)path, (long)arg, priority); }
 typedef struct
 {
@@ -37,7 +33,7 @@ typedef struct
 	bool right_clicked;
 } mouse_t;
 
-uint32_t open(const char *path, int flags) { return syscall2(4, (long)path, flags); }
+uint32_t open(const char *path, int flags) { return syscall2(SYS_open, (long)path, flags); }
 
 void test(void);
 
@@ -52,15 +48,9 @@ void _start(void)
 	int mouse_file = open("/dev/mouse", 0);
 	mouse_t *mouse = (mouse_t *)mmap_(0, sizeof(mouse_t), 3, 1, mouse_file, 0);
 
-	int kbd_file = open("/dev/kbd", 0);
-
 	int width = 1280;
 	int height = 800;
 	int pitch = 5120;
-
-	for (int y = 0; y < height; y++)
-		for (int x = 0; x < width; x++)
-			fb_test[y * (pitch / 4) + x] = 0xFFFF0000;
 
 	framebuffer_info_t fb_info;
 

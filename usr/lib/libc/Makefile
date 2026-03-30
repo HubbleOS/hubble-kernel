@@ -1,7 +1,7 @@
 # usr/lib/libc/Makefile
 LIBC_SRC := src
 LIBC_OUT := $(USR_DIR)/lib/libc.a
-INCLUDES := -Iinclude
+INCLUDES := -Iinclude -I../../include
 
 .PHONY: all
 all: $(LIBC_OUT)
@@ -16,6 +16,3 @@ $(LIBC_OUT): $(BUILD_TOOL)
 		--ar $(AR) \
 		--output $@ \
 		--type archive
-
-	@mkdir -p $(USR_DIR)/include/libc
-	@cp include/*.h $(USR_DIR)/include/libc/

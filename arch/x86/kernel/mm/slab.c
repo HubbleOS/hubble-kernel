@@ -1,8 +1,8 @@
 #include "slab.h"
 #include "pmm.h"
 #include "higher_half.h"
-#include <string.h>
-#include "printk.h"
+#include <hubble/string.h>
+#include <hubble/printk.h>
 
 // ============================================================================
 // Global State

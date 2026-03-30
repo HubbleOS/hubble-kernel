@@ -1,21 +1,21 @@
 #include <stdint.h>
 #include "lab/tasks.h"
 
-#include <gui/core/screen/screen.h>
-#include <gui/core/object/object.h>
-#include <gui/core/compositor/compositor.h>
+#include <core/screen/screen.h>
+#include <core/object/object.h>
+#include <core/compositor/compositor.h>
 
-#include <gui/ui/button/button.h>
-#include <gui/ui/сursor/cursor.h>
-#include <gui/ui/window/window.h>
-#include <gui/ui/text/text.h>
-#include <gui/ui/canvas/canvas.h>
-#include <gui/ui/background/background.h>
+#include <ui/button/button.h>
+#include <ui/сursor/cursor.h>
+#include <ui/window/window.h>
+#include <ui/text/text.h>
+#include <ui/canvas/canvas.h>
+#include <ui/background/background.h>
 
-#include <gui/dev/mouse/mouse.h>
-#include <gui/dev/keyboard/keyboard.h>
+#include <dev/mouse/mouse.h>
+#include <dev/keyboard/keyboard.h>
 
-#include <gui/utils/color/color.h>
+#include <utils/color/color.h>
 
 #ifdef GUI_DEMO
 #include <SDL2/SDL.h>
@@ -39,18 +39,35 @@ static spinlock_t gui_lock;
 #define UNLOCK() spinlock_release(&gui_lock)
 #endif
 
+#include "lab/ui_editor.h"
+
+extern canvas_t *g_cnv_;
+extern window_t *g_win_;
+
+static ui_editor_t g_editor;
+
 void tasks_init(void)
 {
 	compositor_init();
 	background_create(rgb(20, 20, 20));
-	graph_app_init();
-	geometry_app_init();
+	// graph_app_init();
+	// geometry_app_init();
+	// app_init();
+	geometry3d_app_init();
+
+	ui_editor_init(&g_editor, g_win_);
 }
 
 void tasks_render(void)
 {
-	graph_app_render();
-	geometry_app_render();
+	// graph_app_render();
+	// geometry_app_render();
+	// app_render();
+	geometry3d_app_render();
+
+	if (g_editor.active)
+		ui_editor_render(&g_editor, g_cnv_);
+
 	compositor_render();
 }
 
@@ -83,20 +100,34 @@ void update_task(void)
 		mouse_update(mouse->x, mouse->y, mouse->left);
 		keyboard_update();
 
-		if (g_mouse.drag_obj)
+		if (g_editor.active)
 		{
-			int drag_x = g_mouse.x - g_mouse.drag_offset_x;
-			int drag_y = g_mouse.y - g_mouse.drag_offset_y;
-			if (g_mouse.drag_el)
-				object_move_element(g_mouse.drag_obj, g_mouse.drag_el,
-						    drag_x - g_mouse.drag_obj->x,
-						    drag_y - g_mouse.drag_obj->y);
-			else
+			/* editor перехоплює весь drag і selection */
+			ui_editor_update(&g_editor, &g_mouse);
+		}
+		else
+		{
+			/* звичайна логіка — без змін */
+			if (g_mouse.drag_obj)
 			{
-				compositor_move_object(g_mouse.drag_obj, drag_x, drag_y);
-				compositor_bring_to_front(g_mouse.drag_obj, LAYER_WINDOWS);
+				int drag_x = g_mouse.x - g_mouse.drag_offset_x;
+				int drag_y = g_mouse.y - g_mouse.drag_offset_y;
+
+				if (g_mouse.drag_el)
+					object_move_element(g_mouse.drag_obj, g_mouse.drag_el,
+										drag_x - g_mouse.drag_obj->x,
+										drag_y - g_mouse.drag_obj->y);
+				else
+				{
+					compositor_move_object(g_mouse.drag_obj, drag_x, drag_y);
+					compositor_bring_to_front(g_mouse.drag_obj, LAYER_WINDOWS);
+				}
 			}
 		}
+
+		/* overlay рендериться завжди поверх */
+		if (g_editor.active)
+			ui_editor_render(&g_editor, g_cnv_);
 
 		UNLOCK();
 		fps_delay(240);
@@ -106,7 +137,7 @@ void update_task(void)
 #endif
 }
 
-// ─── render ──────────────────────────────────────────────────────────────────
+//  render
 
 #ifdef GUI_DEMO
 static void *render_thread(void *arg)
@@ -134,7 +165,7 @@ void render_task(void)
 #endif
 }
 
-// ─── entry point ─────────────────────────────────────────────────────────────
+//  entry point
 
 #ifdef GUI_DEMO
 void kmain_thread(void)

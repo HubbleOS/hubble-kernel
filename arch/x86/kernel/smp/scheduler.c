@@ -6,10 +6,10 @@
 #include <mm/pmm.h>
 #include <mm/slab.h>
 
-#include <string.h>
+#include <hubble/string.h>
 #include <apic/apic.h>
 #include <interrupt/interrupt.h>
-#include <printk.h>
+#include <hubble/printk.h>
 #include <hpet/hpet.h>
 #include "io.h"
 
@@ -19,6 +19,7 @@
 
 #include <smp/smp.h>
 
+#include <asm.h>
 #define CANARY 0xDEADBEEFCAFEBABEULL
 
 static task_t *current_task[MAX_CPUS];
@@ -298,7 +299,7 @@ void task_exit(int exit_code)
 
 	// Should never reach here
 	while (1)
-		asm volatile("hlt");
+		hlt();
 }
 
 void task_sleep(void)
@@ -581,7 +582,7 @@ void idle_task(void)
 	{
 		// printk("CPU %d idle, time: %d\n", lapic_get_id(), count++);
 		// hpet_delay_ms(1000);
-		asm volatile("hlt");
+		hlt();
 	}
 }
 
@@ -607,7 +608,7 @@ void scheduler_init(void)
 	initialized = true;
 	while (1)
 	{
-		asm volatile("hlt");
+		hlt();
 	}
 }
 
