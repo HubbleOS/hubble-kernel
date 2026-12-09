@@ -26,6 +26,7 @@ busy/
 test/
 
 # IDE/editor config
+.nvim/
 .vscode/
 .idea/
 .fleet/
