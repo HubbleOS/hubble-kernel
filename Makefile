@@ -557,6 +557,10 @@ clean:
 PHONY += rebuild
 rebuild: clean build
 
+PHONY += cdb
+cdb: clean
+	bear -- $(MAKE)
+
 PHONY += mkvars
 mkvars:
 	@echo "ARCH         = $(ARCH)"

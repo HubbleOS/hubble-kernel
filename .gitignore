@@ -87,3 +87,5 @@ rustc-ice-*.txt
 
 # Local build settings (see config.mk.example)
 /config.mk
+
+compile_commands.json
